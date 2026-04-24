@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color);">ATM Customer Portal</h2>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card glass-panel">
+        <h3>Available ATM Centers</h3>
+        <div class="value" style="color: var(--accent-color);">{{ atm_count }}</div>
+    </div>
+</div>
+
+<div class="glass-panel" style="padding: 2rem;">
+    <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">ATM Directory & Operations</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ATM ID</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Perform Debit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for atm in atms %}
+                <tr>
+                    <td><strong>{{ atm.atm_id }}</strong></td>
+                    <td>{{ atm.location }}</td>
+                    <td>
+                        <span class="badge {{ 'active' if atm.status == 'Active' else 'maintenance' }}">
+                            {{ atm.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if atm.status == 'Active' %}
+                        <form method="POST" action="{{ url_for('customer_portal') }}" style="display: flex; gap: 0.5rem; max-width: 200px;">
+                            <input type="hidden" name="atm_id" value="{{ atm.atm_id }}">
+                            <input type="number" name="amount" min="10" step="10" class="form-control" placeholder="Amount" required style="padding: 0.4rem; flex: 1;">
+                            <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; width: auto; background: var(--error-color); box-shadow: none;">Debit</button>
+                        </form>
+                        {% else %}
+                        <span style="color: var(--text-secondary); font-size: 0.9rem;">Out of service</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">No ATMs available at the moment.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

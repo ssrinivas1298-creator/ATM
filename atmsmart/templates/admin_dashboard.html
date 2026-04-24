@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color);">Administrator Dashboard</h2>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card glass-panel">
+        <h3>Total ATM Cash Available</h3>
+        <div class="value">₹{{ "{:,.2f}".format(total_available) }}</div>
+
+    </div>
+    <div class="card glass-panel">
+        <h3>Total Amount Debited</h3>
+        <div class="value" style="color: var(--error-color);">₹{{ "{:,.2f}".format(total_debited) }}</div>
+
+    </div>
+    <div class="card glass-panel">
+        <h3>Total ATMs Monitored</h3>
+        <div class="value" style="color: var(--accent-color);">{{ atms|length }}</div>
+    </div>
+</div>
+
+<div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h3 style="color: var(--text-secondary);">Live ATM Network Status</h3>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem;">
+                <span class="status-dot green"></span> Active
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem;">
+                <span class="status-dot red"></span> Offline/Alert
+            </div>
+        </div>
+    </div>
+    
+    <div class="atm-live-grid">
+        {% for atm in atms %}
+        {% set cash_percent = (atm.available_balance|float / 100000 * 100)|round|int %}
+        {% if cash_percent > 100 %}{% set cash_percent = 100 %}{% endif %}
+        <div class="atm-status-card {{ 'alert-border' if atm.available_balance|float < 10000 or atm.status != 'Active' }}">
+            <div class="card-header">
+                <span class="status-dot {{ 'green' if atm.status == 'Active' else 'red' }} pulse"></span>
+                <span class="atm-id">{{ atm.atm_id }}</span>
+                <span class="badge {{ 'active' if atm.status == 'Active' else 'maintenance' }}" style="margin-left: auto;">{{ atm.status }}</span>
+            </div>
+            <div class="card-body">
+                <div class="location-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    {{ atm.location }}
+                </div>
+                <div class="cash-level-container">
+                    <div class="cash-header">
+                        <span>Cash Level</span>
+                        <span class="{{ 'text-error' if atm.available_balance|float < 10000 else 'text-success' }}">₹{{ "{:,.0f}".format(atm.available_balance|float) }}</span>
+
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill {{ 'low' if atm.available_balance|float < 10000 }}" style="width: {{ cash_percent }}%;"></div>
+                    </div>
+                    <div class="cash-footer">
+                        {{ cash_percent }}% Full
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+            No ATMs found in the system.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Simulate "Live" by refreshing data every 15 seconds
+    setTimeout(() => {
+        location.reload();
+    }, 15000);
+</script>
+
+
+<div class="glass-panel" style="padding: 2rem;">
+    <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">Recent Transactions</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>ATM ID</th>
+                    <th>User</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions|sort(attribute='timestamp', reverse=True) %}
+                <tr>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary);">{{ tx.transaction_id[:8] }}...</td>
+                    <td><strong>{{ tx.atm_id }}</strong></td>
+                    <td>{{ tx.username }}</td>
+                    <td>
+                        <span class="badge" style="background-color: {{ 'rgba(239, 68, 68, 0.1)' if tx.type == 'debit' else 'rgba(16, 185, 129, 0.1)' }}; color: {{ 'var(--error-color)' if tx.type == 'debit' else 'var(--success-color)' }};">
+                            {{ tx.type|upper }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600;">₹{{ "{:,.2f}".format(tx.amount|float) }}</td>
+
+                    <td>{{ tx.timestamp[:16].replace('T', ' ') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

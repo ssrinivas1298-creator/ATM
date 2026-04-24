@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color);">Operations Dashboard</h2>
+</div>
+<div class="dashboard-grid" style="margin-bottom: 2rem;">
+    <div class="card glass-panel" style="background: linear-gradient(135deg, #0f172a, #1e293b); color: white;">
+        <h3 style="color: #94a3b8;">Available Operation Balance</h3>
+        <div class="value" style="color: var(--success-color);">₹{{ "{:,.2f}".format(op_balance|float) }}</div>
+    </div>
+</div>
+
+<div class="glass-panel" style="padding: 2rem;">
+    <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">ATM Cash Replenishment</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ATM ID</th>
+                    <th>Location</th>
+                    <th>Current Balance</th>
+                    <th>Status</th>
+                    <th>Insert Cash</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for atm in atms %}
+                <tr>
+                    <td><strong>{{ atm.atm_id }}</strong></td>
+                    <td>{{ atm.location }}</td>
+                    <td style="color: var(--success-color); font-weight: 600;">₹{{ "{:,.2f}".format(atm.available_balance|float) }}</td>
+
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <span class="badge {{ 'active' if atm.status == 'Active' else 'maintenance' }}">
+                                {{ atm.status }}
+                            </span>
+                            <form method="POST" action="{{ url_for('operations_dashboard') }}">
+                                <input type="hidden" name="atm_id" value="{{ atm.atm_id }}">
+                                <input type="hidden" name="status" value="{{ 'Maintenance' if atm.status == 'Active' else 'Active' }}">
+                                <button type="submit" class="btn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; background: #e2e8f0; width: auto;">
+                                    Set to {{ 'Offline' if atm.status == 'Active' else 'Online' }}
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('operations_dashboard') }}" style="display: flex; gap: 0.5rem; max-width: 250px;">
+                            <input type="hidden" name="atm_id" value="{{ atm.atm_id }}">
+                            <input type="number" name="amount" min="100" step="100" class="form-control" placeholder="Amount" required style="padding: 0.4rem; flex: 1;">
+                            <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; width: auto; background: var(--success-color); box-shadow: none;">Insert</button>
+                        </form>
+                    </td>
+
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">No ATMs found in the system.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

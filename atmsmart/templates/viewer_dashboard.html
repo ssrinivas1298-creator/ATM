@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2 style="margin-bottom: 2rem; color: var(--primary-color);">Viewer Monitoring Dashboard</h2>
+</div>
+
+<!-- Balance Checking Section -->
+<div class="glass-panel" style="margin-bottom: 2rem; padding: 2rem;">
+    <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">Quick Amount Check</h3>
+    <form method="POST" action="{{ url_for('viewer_dashboard') }}" style="display: flex; gap: 1rem; align-items: flex-end; max-width: 600px;">
+        <div class="form-group" style="flex: 2; margin-bottom: 0;">
+            <label for="check_atm_id">Enter ATM ID</label>
+            <input type="text" id="check_atm_id" name="check_atm_id" class="form-control" placeholder="e.g. ATM001" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="flex: 1; height: 45px; background: var(--accent-color);">Check Balance</button>
+    </form>
+
+    {% if checked_atm %}
+    <div style="margin-top: 1.5rem; padding: 1.5rem; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success-color);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h4 style="margin: 0; color: var(--success-color);">Result for {{ checked_atm.atm_id }}</h4>
+                <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary);">Location: {{ checked_atm.location }}</p>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 0.9rem; color: var(--text-secondary);">Available Balance</span>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-color);">₹{{ "{:,.2f}".format(checked_atm.available_balance|float) }}</div>
+            </div>
+        </div>
+    </div>
+    {% elif error_msg %}
+    <div style="margin-top: 1.5rem; padding: 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444;">
+        {{ error_msg }}
+    </div>
+    {% endif %}
+</div>
+
+<!-- ATM Status Overview -->
+<div class="glass-panel" style="padding: 2rem;">
+    <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">ATM Status Overview</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ATM ID</th>
+                    <th>Location</th>
+                    <th>Current Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for atm in atms %}
+                <tr>
+                    <td><strong>{{ atm.atm_id }}</strong></td>
+                    <td>{{ atm.location }}</td>
+                    <td style="color: var(--success-color); font-weight: 600;">₹{{ "{:,.2f}".format(atm.available_balance|float) }}</td>
+                    <td>
+                        <span class="badge {{ 'active' if atm.status == 'Active' else 'maintenance' }}">
+                            {{ atm.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">No ATMs found in the system.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

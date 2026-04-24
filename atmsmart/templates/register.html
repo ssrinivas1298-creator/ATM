@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel form-container">
+    <h2>Create an Account</h2>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" class="form-control" required placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="For SNS Notifications">
+        </div>
+        <div class="form-group">
+            <label for="role">Role</label>
+            <select id="role" name="role" class="form-control" required>
+                <option value="operations">Operations</option>
+                <option value="admin">Administrator</option>
+                <option value="viewer">Viewer</option>
+            </select>
+
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" required placeholder="Choose a strong password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-bottom: 1rem;">Register</button>
+        
+        <div style="text-align: center;">
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">Already have an account? <a href="{{ url_for('login') }}" style="color: var(--accent-color); text-decoration: none; font-weight: 500;">Login here</a></span>
+        </div>
+    </form>
+</div>
+{% endblock %}
